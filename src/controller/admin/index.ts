@@ -1,0 +1,50 @@
+import { createUserController } from "./createUserController";
+import { updateUserStatusController } from "./userActiveDeactiveController";
+import { checkUserRoles } from "./checkUserRoles";
+import { createUserGroupController } from "./createUserGroups";
+import { updateUserGroupController } from "./updateUserGroupController";
+import { deleteUserGroupController } from "./deleteUserGroupController";
+import { getUserGroupsController } from "./getUserGroupsController";
+import { approveUserController } from "./approveUserController";
+import { getAllOrderStatsController } from "./getAllOrderStatsController";
+import { getAllOrderController } from "./getAllOrderController";
+import { getOrderGeneratedGroupByUserController } from "./getOrderGeneratedGroupByUserController";
+import { manifestOrders } from "./ManifestOrders";
+import { manualOrders } from "./manualOrders";
+import { mapManualOrders } from "./mapManualOrder";
+import { updateTrackingNumController } from "./updateTrackingNum";
+import { orderOutBound } from "./orderOutBound";
+import { orderOutBoundToManifest } from "./orderOutBoundToManifest";
+import { updateShipmentStatus } from "./updateShipmentStatus";
+import { updateUserOrderDetails } from "./updateUserOrderDetails";
+import { weightiDisAndUserCount } from "./weightiDisAndUserCount";
+import { sendVerificationMailToUser } from "./sendVerificationMailToUser";
+import { updateUserDetails } from "./updateUserDetails";
+import { importManualOrders } from "./importManualOrders";
+
+
+
+
+export const reqCreateUserController = createUserController;
+export const reqUpdateUserStatusController = updateUserStatusController;
+export const reqCheckUserRoles = checkUserRoles;
+export const reqCreateUserGroupController = createUserGroupController;
+export const reqUpdateUserGroupController = updateUserGroupController;
+export const reqDeleteUserGroupController = deleteUserGroupController;
+export const reqGetUserGroupsController = getUserGroupsController;
+export const reqApproveUserController = approveUserController;
+export const reqGetAllOrderStatsController = getAllOrderStatsController;
+export const reqGetAllOrderController = getAllOrderController;
+export const reqGetOrderGeneratedGroupByUserController = getOrderGeneratedGroupByUserController;
+export const reqManifestOrders = manifestOrders;
+export const reqManualOrders = manualOrders;
+export const reqMapManualOrders = mapManualOrders;
+export const reqImportManualOrders = importManualOrders;
+export const reqUpdateTrackingNumController = updateTrackingNumController;
+export const reqOrderOutBound = orderOutBound;
+export const reqOrderOutBoundToManifest = orderOutBoundToManifest;
+export const reqUpdateShipmentStatus = updateShipmentStatus;
+export const reqUpdateUserOrderDetails = updateUserOrderDetails;
+export const reqWeightiDisAndUserCount = weightiDisAndUserCount;
+export const reqSendVerificationMailToUser = sendVerificationMailToUser;
+export const reqUpdateUserDetails = updateUserDetails;

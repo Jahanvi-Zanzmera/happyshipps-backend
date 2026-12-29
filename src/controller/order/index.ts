@@ -1,0 +1,25 @@
+import { createOrderController } from "./createOrderController";
+import { createUserOrderController } from "./createUserOrderController";
+import { deleteOrderController } from "./deleteOrderController";
+import { updateOrderController } from "./updateOrderController";
+import { fetchAllOrdersController } from "./fetchAllOrdersController";
+import { getDayWiseOrdersController } from "./getDayWiseOrdersController";
+import { getAllOrderStatController } from "./getAllOrderStatController";
+import { getShippingServiceRatesForUser } from "./getShippingServiceRatesForUser";
+import { getShippingServiceRatesForAdmin } from "./getShippingServiceRatesForAdmin";
+import { cancelUserOrder } from "./cancelUserOrder";
+import { cancelOrderForAdmin } from "./cancelOrderForAdmin";
+import { importOrdersController } from "./importOrderController";
+
+export const reqCreateOrderController = createOrderController;
+export const reqCreateUserOrderController = createUserOrderController;
+export const reqDeleteOrderController = deleteOrderController;
+export const reqUpdateOrderController = updateOrderController;
+export const reqFetchAllOrdersController = fetchAllOrdersController;
+export const reqGetDayWiseOrdersController = getDayWiseOrdersController;
+export const reqGetAllOrderStatController = getAllOrderStatController;
+export const reqCreateUserOrderShipmenController = getShippingServiceRatesForUser;
+export const reqGetShippingServiceRatesForAdmin = getShippingServiceRatesForAdmin;
+export const reqCancelUserOrder = cancelUserOrder;
+export const reqCancelOrderForAdmin = cancelOrderForAdmin;
+export const reqImportOrdersController= importOrdersController;
