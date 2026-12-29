@@ -1,9 +1,26 @@
-node_modules
-.env
-package-lock.json
-happyships/.serverless/
-.serverless/*
-/backend/.serverless
-dist
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.serverless/
+*.tsbuildinfo
 
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Customer data: spreadsheets for import and exports
+/data/
 *.xlsx
+*.xls
+*.csv
+
+# Logs and local files
+*.log
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
