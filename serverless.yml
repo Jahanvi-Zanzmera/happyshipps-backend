@@ -8,9 +8,25 @@ provider:
   stage: ${opt:stage, 'dev'}
   region: us-east-1
   environment:
+    NODE_ENV: production
     MONGODB_URI: ${env:MONGODB_URI}
-    HOST_URL: ${env:LIVE_HOST_URL}
-    WEBSITE: ${env:WEBSITE}
+    JWT_ACCESS_SECRET: ${env:JWT_ACCESS_SECRET}
+    JWT_REFRESH_SECRET: ${env:JWT_REFRESH_SECRET}
+    APP_URL: ${env:APP_URL}
+    CORS_ORIGINS: ${env:CORS_ORIGINS}
+    EASYPOST_PROD_API_KEY: ${env:EASYPOST_PROD_API_KEY}
+    EASYPOST_WEBHOOK_SECRET: ${env:EASYPOST_WEBHOOK_SECRET}
+    SHIPPO_PROD_API_KEY: ${env:SHIPPO_PROD_API_KEY}
+    SHIPPO_WEBHOOK_TOKEN: ${env:SHIPPO_WEBHOOK_TOKEN}
+    ACCESS_KEY: ${env:ACCESS_KEY}
+    SECRET_ACCESS_KEY: ${env:SECRET_ACCESS_KEY}
+    REGION: ${env:REGION}
+    BUCKET: ${env:BUCKET}
+    CLIENT_ID: ${env:CLIENT_ID}
+    CLIENT_SECRET: ${env:CLIENT_SECRET}
+    BREAVO_API_KEY: ${env:BREAVO_API_KEY}
+    ADMIN_EMAIL: ${env:ADMIN_EMAIL}
+    ADMIN_EMAIL_PASSWORD: ${env:ADMIN_EMAIL_PASSWORD}
   iam:
     role:
       statements:
@@ -20,41 +36,29 @@ provider:
             - logs:CreateLogStream
             - logs:PutLogEvents
           Resource: 'arn:aws:logs:*:*:*'
-    apiGateway:
-      minimumCompressionSize: 1024
-      shouldStartNameWithService: true
-  iamRoleStatements:
-    - Effect: Allow
-      Action:
-        - execute-api:Invoke
-      Resource: "*"
+  apiGateway:
+    minimumCompressionSize: 1024
+    shouldStartNameWithService: true
+    binaryMediaTypes:
+      - '*/*'
 
 functions:
   app:
     handler: dist/handler.handler
+    memorySize: 1024
+    timeout: 29
+    # CORS is answered by the app, which knows the allowed origins.
     events:
       - http:
           path: /
           method: ANY
-          cors: true
       - http:
           path: /{proxy+}
           method: ANY
-          cors: true
-    memorySize: 1024  # in MB
 
 package:
-  individually: true
-  include:
-    - node_modules/**
-  exclude:
-    - .git/**
-    - test/**
-
-custom:
-  apiGateway:
-    binaryMediaTypes:
-      - '*/*'
-    minimumCompressionSize: 1024
-
-
+  patterns:
+    - '!**'
+    - 'dist/**'
+    - 'node_modules/**'
+    - 'package.json'

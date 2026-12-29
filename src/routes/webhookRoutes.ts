@@ -1,17 +1,8 @@
-import express from "express";
+import { Router } from 'express';
+import * as webhooks from '../controllers/webhookController';
+import { verifyEasyPostSignature, verifyShippoToken } from '../middleware/verifyWebhook';
 
-// import Endpoints
-import { EASYPOST_WEBHOOK, SHIPPO_WEBHOOK } from "./routesEndpoints";
+export const webhookRoutes = Router();
 
-// import Controller
-import { easypostWebhookController } from "../controller/webhook/easypostWebhookController";
-import { shippoWebhookController } from "../controller/webhook/shippoWebhookController";
-
-
-
-const router = express.Router();
-
-router.post(EASYPOST_WEBHOOK, easypostWebhookController);
-router.post(SHIPPO_WEBHOOK, shippoWebhookController);
-
-export { router as webhookRoutes }
+webhookRoutes.post('/easypost', verifyEasyPostSignature, webhooks.receiveEasyPostEvent);
+webhookRoutes.post('/shippo', verifyShippoToken, webhooks.receiveShippoEvent);
