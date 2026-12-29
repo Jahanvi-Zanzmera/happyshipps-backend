@@ -4,7 +4,7 @@ import { recordPayment } from '../../src/domain/billing/payments';
 import { adjustOrder } from '../../src/domain/orders/orderAdjustments';
 import { AdminOrderModel } from '../../src/models/adminOrderModel';
 import { BillingModel } from '../../src/models/billingModel';
-import { OrderModel, type Order } from '../../src/models/orderModel';
+import { OrderModel, type Order, type OrderDocument } from '../../src/models/orderModel';
 import type { UserDocument } from '../../src/models/userModel';
 import { useDatabase } from '../helpers/database';
 import { createOrder, createUser } from '../helpers/fixtures';
@@ -22,6 +22,15 @@ const createFulfilledOrder = async (user: UserDocument, createdAt: string, field
   });
   return order;
 };
+
+const addSecondLabel = (order: OrderDocument, createdAt: string) =>
+  AdminOrderModel.create({
+    _id: `HS_8${order._id.slice(3)}`,
+    userId: order.userId,
+    orderId: order._id,
+    price: order.price,
+    createdAt: new Date(createdAt),
+  });
 
 useDatabase();
 
@@ -49,6 +58,41 @@ describe('monthly bills', () => {
     });
     expect((await OrderModel.findById(last._id).lean())?.invoiced).toBe(true);
     expect((await OrderModel.findById(next._id).lean())?.invoiced).toBe(false);
+  });
+
+  it('charge an order once when it has two labels in the same month', async () => {
+    const user = await createUser();
+    const order = await createFulfilledOrder(user, '2024-03-02', { price: 100, signatureCharge: 90 });
+    await addSecondLabel(order, '2024-03-20');
+    await generateMonthlyBills({ date: MARCH, retries: 0 });
+    expect(await BillingModel.find().lean()).toMatchObject([
+      { orders: [order._id], totalAmount: 100, payableAmount: 190, services: [{ count: 1, totalAmount: 100 }] },
+    ]);
+  });
+
+  it.each([
+    ['the same month', '2024-03-20'],
+    ['a later month', '2024-04-10'],
+  ])('do not charge again for a second label bought in %s after billing', async (_when, boughtAt) => {
+    const user = await createUser();
+    const order = await createFulfilledOrder(user, '2024-03-02', { price: 100 });
+    await generateMonthlyBills({ date: MARCH, retries: 0 });
+    await addSecondLabel(order, boughtAt);
+    await generateMonthlyBills({ date: new Date(boughtAt), retries: 0 });
+    await generatePendingBills();
+    expect(await BillingModel.find().lean()).toMatchObject([{ orders: [order._id], payableAmount: 100 }]);
+    expect(await AdminOrderModel.countDocuments({ invoiced: false })).toBe(0);
+  });
+
+  it('charge a corrected order with two labels once', async () => {
+    const user = await createUser();
+    const order = await createFulfilledOrder(user, '2024-03-02', { price: 100 });
+    await addSecondLabel(order, '2024-04-10');
+    await generatePendingBills();
+    await adjustOrder(order._id, { price: 80 });
+    await generatePendingBills();
+    const bills = await BillingModel.find().lean();
+    expect(bills.reduce((sum, { payableAmount }) => sum + payableAmount, 0)).toBe(80);
   });
 
   it('reopen when orders are added after payment', async () => {

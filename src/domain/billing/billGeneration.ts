@@ -28,12 +28,13 @@ const collectCharges = async (
   userId: Types.ObjectId | string,
   date: Date,
   session: ClientSession,
-): Promise<{ orderIds: string[]; totals: BillTotals }> => {
+): Promise<{ orderIds: string[]; alreadyBilled: string[]; totals: BillTotals }> => {
   const adminOrders = await AdminOrderModel.find({ userId, ...uninvoicedInMonth(date) })
     .select('orderId')
     .session(session)
     .lean();
-  const ids = adminOrders.map(({ orderId }) => orderId);
+  // An order has one fulfilment order per label, but its customer pays for it once.
+  const ids = [...new Set(adminOrders.map(({ orderId }) => orderId))];
   const orders = await OrderModel.find({ _id: { $in: ids } }).session(session).lean();
   const quotes = await ShippingRateModel.find({ orderId: { $in: ids } }).sort({ _id: -1 }).session(session).lean();
   const ordersById = new Map(orders.map((order) => [order._id, order]));
@@ -41,7 +42,8 @@ const collectCharges = async (
   const quotesByOrder = new Map(quotes.map((quote) => [quote.orderId, quote]));
 
   // Fulfilment orders whose customer order is gone cannot be priced and stay uninvoiced.
-  const orderIds = ids.filter((id) => ordersById.has(id));
+  const alreadyBilled = ids.filter((id) => ordersById.get(id)?.invoiced);
+  const orderIds = ids.filter((id) => ordersById.has(id) && !ordersById.get(id)?.invoiced);
   const charges = orderIds.map((id) => {
     const order = ordersById.get(id);
     return {
@@ -50,7 +52,7 @@ const collectCharges = async (
       freight: freightCharge(order ?? {}),
     };
   });
-  return { orderIds, totals: addUpCharges(charges) };
+  return { orderIds, alreadyBilled, totals: addUpCharges(charges) };
 };
 
 const saveBill = async (
@@ -105,11 +107,11 @@ const saveBill = async (
 /** Bills a customer's uninvoiced orders of one month. Returns the bill's id, or null if there was nothing to bill. */
 const billCustomer = (userId: Types.ObjectId | string, date: Date): Promise<string | null> =>
   runInTransaction(async (session) => {
-    const { orderIds, totals } = await collectCharges(userId, date, session);
+    const { orderIds, alreadyBilled, totals } = await collectCharges(userId, date, session);
+    const invoiced = { $set: { invoiced: true } };
+    await AdminOrderModel.updateMany({ orderId: { $in: [...orderIds, ...alreadyBilled] } }, invoiced, { session });
     if (orderIds.length === 0) return null;
     const billId = await saveBill(userId, date, orderIds, totals, session);
-    const invoiced = { $set: { invoiced: true } };
-    await AdminOrderModel.updateMany({ orderId: { $in: orderIds } }, invoiced, { session });
     await OrderModel.updateMany({ _id: { $in: orderIds } }, invoiced, { session });
     return billId;
   });
