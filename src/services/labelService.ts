@@ -1,4 +1,4 @@
-import { CARRIER_SERVICES } from '../constants/statuses';
+import { labelServiceName } from '../domain/shipping/labelContents';
 import { uploadFile } from '../integrations/storage';
 import { AddressModel } from '../models/addressModel';
 import { AdminOrderModel } from '../models/adminOrderModel';
@@ -17,10 +17,6 @@ export interface OrderLabel {
 
 export const uploadLabel = async (label: LabelData): Promise<string> =>
   uploadFile(await renderLabel(label), `shipment-labels/${Date.now()}-${label.orderId}.png`, 'image/png');
-
-/** Labels show the carrier, not the service the shipment was booked through. */
-const labelServiceName = (serviceName: string | null): string =>
-  CARRIER_SERVICES.some((service) => service === serviceName?.toUpperCase()) ? 'USPS' : (serviceName ?? '');
 
 /** Creates the parcel label of an order, stores it and returns its URL. */
 export const createOrderLabel = async (order: Order): Promise<string> => {

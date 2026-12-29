@@ -5,11 +5,14 @@ import type { RateImage, RateInput } from '../services/rateService';
 import { badRequest } from '../utils/appError';
 import { asyncHandler, sendSuccess } from '../utils/http';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+type RateFields = Partial<RateInput> & { rateId?: unknown };
+
+/** The model checks the fields themselves when the rate is saved. */
+const isRateObject = (value: unknown): value is RateFields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Rates arrive as a form with an optional image, so their fields are JSON inside the `data` field. */
-const readRates = (req: Request): Record<string, unknown>[] => {
+const readRates = (req: Request): RateFields[] => {
   let parsed: unknown;
   try {
     parsed = JSON.parse(String((req.body as { data?: unknown }).data));
@@ -17,7 +20,7 @@ const readRates = (req: Request): Record<string, unknown>[] => {
     throw badRequest('Invalid JSON data format', { cause });
   }
   const rates = Array.isArray(parsed) ? (parsed as unknown[]) : [parsed];
-  if (rates.length === 0 || !rates.every(isRecord)) throw badRequest('Invalid JSON data format');
+  if (rates.length === 0 || !rates.every(isRateObject)) throw badRequest('Invalid JSON data format');
   return rates;
 };
 
@@ -29,8 +32,7 @@ export const listRates = asyncHandler(async (_req, res) => {
 });
 
 export const createRates = asyncHandler(async (req, res) => {
-  const rates = readRates(req) as unknown as RateInput[];
-  sendSuccess(res, 'Rates created successfully', await rateService.createRates(rates, readImage(req)), 201);
+  sendSuccess(res, 'Rates created successfully', await rateService.createRates(readRates(req), readImage(req)), 201);
 });
 
 export const updateRate = asyncHandler(async (req, res) => {

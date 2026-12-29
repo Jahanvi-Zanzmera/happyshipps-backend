@@ -7,5 +7,5 @@ export const renameId = <T extends { _id: unknown }>(document: T): Omit<T, '_id'
 };
 
 /** The fields that were set on a loaded document since it was read, for an update without `save`. */
-export const changedFields = (document: Pick<Document, 'getChanges'>): Record<string, unknown> =>
-  (document.getChanges().$set ?? {}) as Record<string, unknown>;
+export const changedFields = (document: Pick<Document, '$getChanges'>): Record<string, unknown> =>
+  (document.$getChanges().$set ?? {}) as Record<string, unknown>;

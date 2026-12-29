@@ -15,7 +15,7 @@ export type OrderResponse = Omit<Order, '_id'> & { orderId: string };
 
 export interface OrderFilter {
   orderId?: string;
-  /** Shipment status, or `ADMIN` for orders that are ready but not yet fulfilled. */
+  /** Shipment status, or `ADMIN`. */
   orderType?: string;
   pickupType?: string;
   service?: string;

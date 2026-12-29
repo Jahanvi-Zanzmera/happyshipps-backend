@@ -22,7 +22,7 @@ const toDocument = ({ service, carrier, rateDetails, imageUrl }: Partial<RateInp
 
 export const listRates = async () => (await RateModel.find().sort({ createdAt: -1 }).lean()).map(renameId);
 
-export const createRates = async (inputs: RateInput[], image?: RateImage) => {
+export const createRates = async (inputs: Partial<RateInput>[], image?: RateImage) => {
   const imageUrl = image && (await uploadRateImage(image));
   const documents = inputs.map((input) => new RateModel({ ...toDocument(input), ...(image && { imageUrl }) }));
   // Every rate is checked first, so an invalid one does not leave the list half saved.

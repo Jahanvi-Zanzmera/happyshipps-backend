@@ -118,7 +118,7 @@ export interface BillFilter {
   searchText?: string;
 }
 
-/** An order that was fulfilled elsewhere and enters the system already delivered or invoiced. */
+/** The part of an imported order that appears on a bill. */
 export interface ImportedCharge {
   orderId: string;
   userId: string;

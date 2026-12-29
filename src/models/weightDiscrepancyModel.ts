@@ -32,8 +32,4 @@ const weightDiscrepancySchema = new Schema<WeightDiscrepancy>(
   { timestamps: true },
 );
 
-weightDiscrepancySchema.pre('save', function updateDiscrepancy() {
-  this.discrepancy = Math.abs(this.expectedWeight - this.actualWeight);
-});
-
 export const WeightDiscrepancyModel = model<WeightDiscrepancy>('WeightDiscrepancy', weightDiscrepancySchema);

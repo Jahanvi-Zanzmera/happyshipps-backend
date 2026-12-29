@@ -30,7 +30,12 @@ export const checkWeight = async (
   const isNew = await runInTransaction(async (session) => {
     const existing = await WeightDiscrepancyModel.findOne({ orderId }).session(session);
     const discrepancy = existing ?? new WeightDiscrepancyModel({ orderId });
-    discrepancy.set({ expectedWeight: appliedWeight, actualWeight, status: 'PENDING' });
+    discrepancy.set({
+      expectedWeight: appliedWeight,
+      actualWeight,
+      discrepancy: Math.abs(appliedWeight - actualWeight),
+      status: 'PENDING',
+    });
     await discrepancy.save({ session });
     await OrderModel.updateOne({ _id: orderId }, { $set: { discrepancyStatus: 'PENDING' } }, { session });
     return !existing;
