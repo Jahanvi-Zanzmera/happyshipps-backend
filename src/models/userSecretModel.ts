@@ -1,34 +1,19 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import { Schema, model, type Types } from 'mongoose';
 
-export interface IUserSecret extends Document {
-    userId: mongoose.Types.ObjectId;
-    secretKey: string;
-    secretValue: string;
+/** Reference issued by the OTP provider for a user's pending email verification. */
+export interface UserSecret {
+  userId: Types.ObjectId;
+  secretKey: string;
+  secretValue: string;
 }
 
-// Schema definition for UserSecret
-const UserSecretSchema: Schema = new Schema({
-    userId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Users',
-        required: true,
-        index: true, // Optional: index the userId for performance
-    },
-    secretKey: {
-        type: String,
-        required: true,
-        trim: true,
+const userSecretSchema = new Schema<UserSecret>(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'Users', required: true, index: true },
+    secretKey: { type: String, required: true, trim: true },
+    secretValue: { type: String, required: true, trim: true },
+  },
+  { timestamps: true },
+);
 
-    },
-    secretValue: {
-        type: String,
-        required: true,
-        trim: true,
-    },
-}, {
-    timestamps: true,
-});
-
-const UserSecret = mongoose.model<IUserSecret>('UserSecrets', UserSecretSchema);
-
-export default UserSecret;
+export const UserSecretModel = model<UserSecret>('UserSecrets', userSecretSchema);

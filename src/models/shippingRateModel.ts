@@ -1,52 +1,44 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, type HydratedDocument, type Types } from 'mongoose';
 
-export interface IRate {
-    id: string;
-    provider: string;
-    service: string;
-    rate: string;
-    currency: string;
-    estimatedDays: number | null;
-    [key: string]: any; // Allow for additional fields
+/** A price quoted for an order. Carrier quotes use strings for amounts, catalogue quotes use numbers. */
+export interface QuotedRate {
+  id: string;
+  mode: string;
+  provider: string;
+  service: string;
+  rate: string | number;
+  currency: string;
+  retailRate: string | number;
+  retailCurrency: string;
+  listRate: string | number;
+  listCurrency: string;
+  estimatedDays: string | number | null;
+  deliveryDate: string | null;
+  shipmentId?: string;
+  carrierAccountId?: string;
+  signatureRate?: number;
+  imageUrl?: string | null;
 }
 
-export interface IShippingRate extends Document {
-    orderId: string;
-    rates: {
-        [serviceName: string]: IRate[];
-    };
-    selectedRate: {
-        service: string;
-        rateId: string;
-    } | null;
+export interface ShippingRate {
+  _id: Types.ObjectId;
+  orderId: string;
+  /** Quotes grouped by source. */
+  rates: Record<string, QuotedRate[]>;
+  selectedRate?: { service?: string; rateId?: string };
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-const RateSchema = new Schema({
-    id: String,
-    provider: String,
-    service: String,
-    rate: String,
-    currency: String,
-    estimatedDays: Number,
-}, { strict: false, _id: false }); // Allow additional fields
+export type ShippingRateDocument = HydratedDocument<ShippingRate>;
 
-const ShippingRateSchema: Schema = new Schema({
-    orderId: {
-        type: String,  
-        required: true,
-        default: null
-    },
-    rates: {
-        type: Schema.Types.Mixed,
-        default: {},
-    },
-    selectedRate: {
-        service: String,
-        rateId: String,
-    },
-},
-    { timestamps: true, strict: false }); // Allow for flexibility
+const shippingRateSchema = new Schema<ShippingRate>(
+  {
+    orderId: { type: String, required: true, index: true },
+    rates: { type: Schema.Types.Mixed, default: {} },
+    selectedRate: { service: String, rateId: String },
+  },
+  { timestamps: true },
+);
 
-const ShippingRate = model<IShippingRate>('ShippingRate', ShippingRateSchema);
-
-export default ShippingRate;
+export const ShippingRateModel = model<ShippingRate>('ShippingRate', shippingRateSchema);
