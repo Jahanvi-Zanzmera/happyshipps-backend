@@ -21,7 +21,6 @@ const MAX_TYPE_LENGTH = 75;
 /** Anything that is not listed stays private. */
 const INCLUDED = [
   '.env.example',
-  '.github/workflows/ci.yml',
   '.gitignore',
   'AGENTS.md',
   'CLAUDE.md',

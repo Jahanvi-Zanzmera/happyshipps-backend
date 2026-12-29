@@ -12,7 +12,7 @@ These rules are mandatory. If a request conflicts with one, stop and ask; do not
 
 `npm run check` passes. Report failures and skipped steps as they are. Never:
 
-- disable or weaken a lint rule, compiler option, test or CI step
+- disable or weaken a lint rule, compiler option or test
 - use `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, `as unknown as` or `!` to silence an error
 - change a test so that it accepts a bug
 
@@ -66,6 +66,7 @@ These rules are mandatory. If a request conflicts with one, stop and ask; do not
 
 - One purpose per commit, with a clear message in the style `type: summary`.
 - Do not push, deploy, rewrite history or change deployment settings unless asked.
+- Do not add GitHub workflows or connect this repository to a server unless asked.
 - Changing a response, status code or route breaks clients. Point it out before you do it.
 - Update tests, `.env.example` and the documentation in the same change.
 <!-- private:start -->

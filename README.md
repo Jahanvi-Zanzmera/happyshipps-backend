@@ -43,7 +43,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules for contributors and AI 
 
 | File            | Used by                                            |
 | --------------- | -------------------------------------------------- |
-| `src/index.ts`  | A long-running server (EC2 with pm2, or a Procfile) |
+| `src/index.ts`  | A long-running server (`npm start` or the Procfile) |
 | `src/handler.ts`| AWS Lambda through Serverless Framework            |
 | `api/index.ts`  | Vercel                                             |
 
