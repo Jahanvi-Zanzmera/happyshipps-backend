@@ -1,26 +1,11 @@
-import express from "express";
+import { Router } from 'express';
+import * as auth from '../controllers/authController';
+import { sensitiveLimiter, signInLimiter } from '../middleware/rateLimit';
+import { validate } from '../middleware/validate';
+import { refreshTokenRules, signInRules, signUpRules } from '../validations/userValidation';
 
-// import Endpoints
-import { USER_SIGN_UP, USER_SIGN_IN, REFRESH_TOKEN} from "./routesEndpoints";
+export const authRoutes = Router();
 
-// import validation
-import {
-    validateUser, validateUserCredentials
-} from "../middleware/validations/userValidation";
-
-// import controller
-import {
-    authUserSignUp, authUserSignIn,
-    reqRefreshTokenController,
-} from "../controller/authentication";
-
-
-const router = express.Router();
-
-// Authentication routes
-router.post(USER_SIGN_UP, validateUser, authUserSignUp);
-router.post(USER_SIGN_IN, validateUserCredentials, authUserSignIn);
-router.post(REFRESH_TOKEN, reqRefreshTokenController);
-
-
-export const data = router;
+authRoutes.post('/sign-up', sensitiveLimiter, validate(signUpRules), auth.signUp);
+authRoutes.post('/sign-in', signInLimiter, validate(signInRules), auth.signIn);
+authRoutes.post('/refresh-token', validate(refreshTokenRules), auth.refreshToken);
