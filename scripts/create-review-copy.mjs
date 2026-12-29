@@ -16,6 +16,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const TARGET = `${ROOT}-client-review`;
 const MARKER = 'REVIEW_NOTES.md';
 const DOMAIN = 'src/domain';
+const MAX_TYPE_LENGTH = 75;
 
 /** Anything that is not listed stays private. */
 const INCLUDED = [
@@ -104,7 +105,9 @@ const functionType = (fn, source, name) => {
     const optional = parameter.questionToken || parameter.initializer ? '?' : '';
     return `${label}${optional}: ${typeText(parameter.type, source, name)}`;
   });
-  return `(${parameters.join(', ')}) => ${typeText(fn.type, source, name)}`;
+  const result = typeText(fn.type, source, name);
+  const oneLine = `(${parameters.join(', ')}) => ${result}`;
+  return oneLine.length <= MAX_TYPE_LENGTH ? oneLine : `(\n  ${parameters.join(',\n  ')},\n) => ${result}`;
 };
 
 const createStub = (statement, source) => {
