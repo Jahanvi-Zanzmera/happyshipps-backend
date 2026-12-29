@@ -39,7 +39,6 @@ export interface AdminOrderFilter {
   searchText?: string;
 }
 
-/** Whether staff have created a fulfilment order for the customer's order. */
 export type Fulfilment = 'any' | 'started' | 'missing';
 
 export interface OrderPage<T> {

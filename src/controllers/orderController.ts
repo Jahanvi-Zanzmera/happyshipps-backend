@@ -110,7 +110,6 @@ export const listMyUnestimatedOrders = asyncHandler(async (req, res) => {
   sendSuccess(res, data.orders.length > 0 ? message : 'No unestimated user orders found', data);
 });
 
-/** Unlike the customers' list, this one also contains orders without a fulfilment order. */
 export const listAllEstimatedOrders = asyncHandler(async (req, res) => {
   const data = await orderListings.listEstimates(readEstimateFilter(req), readOptions(req), 'any');
   const message = 'Estimated user orders fetched successfully';
