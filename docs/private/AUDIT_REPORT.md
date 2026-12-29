@@ -9,7 +9,7 @@ Private. Do not send this file or this repository to the client. Date: 29 Decemb
 | Build          | Failed, 9 type errors                          | Passes                             |
 | Start          | Failed: a source file was missing              | Passes (server, Lambda, Vercel type check) |
 | Lint           | None configured                                | Passes, strict rules               |
-| Tests          | None                                           | 169 pass                           |
+| Tests          | None                                           | 173 pass                           |
 | `npm audit`    | 15 findings: 4 critical, 5 high, 6 moderate    | 0                                  |
 
 **How behaviour was compared.** The original app (with a stand-in for its missing file) and the new one received the same
@@ -72,7 +72,8 @@ No secrets were found in the code or in the git history.
 - Order numbers had 5 random digits, so collisions became likely after a few hundred orders. Now 7 digits, checked.
 - Serverless permissions allowed calling every API in the account.
 - `package-lock.json` was ignored by git, so every deployment could install different versions.
-- Deployment ran without any check and continued after a failed build.
+- Every push to `main` deployed to the EC2 server without any check. As you asked, all GitHub workflows are removed, so a
+  push no longer deploys or runs anything. Run `npm run check` before merging.
 
 ## Bugs in business rules, fixed
 
@@ -94,6 +95,7 @@ No secrets were found in the code or in the git history.
 | B14 | The spreadsheet import ignored the uploaded file                       | Uses it; without one, reads `data/orders.xlsx` as before |
 | B15 | A retried transaction could return imported or mapped orders twice     | Once                                                |
 | B16 | A failure after buying a label lost track of the purchase              | The error names the carrier's order and says not to buy again |
+| B17 | An order with two labels was billed twice                             | Billed once, whenever the second label is bought    |
 
 ## Changes that clients can notice
 
@@ -104,20 +106,19 @@ No secrets were found in the code or in the git history.
 - A password change or reset signs the user out everywhere.
 - The reset link is `/reset-password?token=…&email=…` (was `?token=…?email=…`). The API accepts both forms.
 - `/user/list`, `/manage-roles`, `/create-order` and `/mark-paid-invoice` are for administrators; `/order/pickup` is for
-  administrators, order managers and delivery staff. **These roles are assumptions; please confirm them.**
+  administrators, order managers and delivery staff. You confirmed these roles.
 - Pages have at most 1,000 entries. Ordinary requests have a 2 MB limit, the two bulk imports 50 MB.
 - `POST /post` (a leftover example) and the ngrok development tunnel were removed.
 
 ## Left as it was: your decision
 
-1. **A label can be bought twice** for the same order, and an order with two fulfilment orders is then billed twice.
-   Blocking a second purchase is safer, but may be needed after a lost label.
+1. **A second label** can still be bought for the same order, as you decided. The customer is billed once (B17).
+   Bills made by the old code may contain an order twice and are not corrected automatically.
 2. The administrators' "estimated" list also shows orders that have not been estimated.
 3. Correcting an address gives it a new id at the carrier, so older orders no longer show it.
 4. Tracking webhooks update the fulfilment order, not the status the customer sees.
 5. Marking an invoice as paid and generating bills are GET requests. POST would be correct, but the web app must change too.
-6. The deployment action `appleboy/ssh-action` is used by version tag. Pinning it to a commit is safer.
-7. `BREAVO_API_KEY` keeps its misspelled name so that existing servers keep working.
+6. `BREAVO_API_KEY` keeps its misspelled name so that existing servers keep working.
 
 ## Structure
 
